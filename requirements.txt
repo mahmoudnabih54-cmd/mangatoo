@@ -1,0 +1,78 @@
+# قائمة المكتبات المطلوبة لمنصة المانجا
+# Required Libraries for Manga Platform
+
+# إطار العمل الأساسي والمكونات الرئيسية
+# Web Framework and Core Components
+Flask==3.0.0
+Flask-SQLAlchemy==3.1.1
+Flask-Login==0.6.3
+Werkzeug==3.0.1
+
+# قاعدة البيانات
+# Database
+SQLAlchemy==2.0.23
+
+# معالجة الصور
+# Image Processing
+Pillow==10.1.0
+
+# استخراج المحتوى من المواقع ومعالجة HTML
+# Web Scraping and HTML Processing
+requests==2.31.0
+beautifulsoup4==4.12.2
+trafilatura==1.7.0
+
+# معالجة المدفوعات
+# Payment Processing
+paypalrestsdk==1.13.3
+stripe==7.10.0
+
+# جدولة المهام
+# Task Scheduling
+schedule==1.2.0
+
+# التحقق من صحة البريد الإلكتروني
+# Email Validation
+email-validator==2.1.0
+
+# أتمتة المتصفح (للاستخراج المتقدم)
+# Web Automation (for advanced scraping)
+selenium==4.16.0
+
+# رموز JWT للمصادقة
+# JWT for authentication tokens
+PyJWT==2.8.0
+
+# كشف نوع الملفات
+# File magic detection
+python-magic==0.4.27
+
+# تزييف وكيل المستخدم للاستخراج
+# User agent faker for web scraping
+fake-useragent==1.4.0
+
+# مراقبة النظام
+# System monitoring
+psutil==5.9.6
+
+# التعامل مع الأرشيف
+# Archive handling
+zipfile-deflate64==0.2.0
+
+# تكامل OAuth
+# OAuth integration
+oauthlib==3.2.2
+Flask-Dance==7.0.0
+
+# خادم WSGI للإنتاج
+# WSGI server for production
+gunicorn==21.2.0
+
+# ملاحظات التثبيت:
+# Installation Notes:
+# - استخدم pip install -r dependencies.txt لتثبيت جميع المكتبات
+# - Use pip install -r dependencies.txt to install all libraries
+# - تأكد من تفعيل البيئة الافتراضية قبل التثبيت
+# - Make sure to activate virtual environment before installation
+# - بعض المكتبات قد تحتاج تبعيات نظام إضافية
+# - Some libraries may require additional system dependencies
