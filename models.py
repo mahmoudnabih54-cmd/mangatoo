@@ -5,6 +5,10 @@ from sqlalchemy import func
 from enum import Enum
 
 class User(UserMixin, db.Model):
+    
+    __tablename__ = 'users'
+    
+    __tablename__ = 'users'
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(64), unique=True, nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False)
@@ -45,6 +49,10 @@ class User(UserMixin, db.Model):
         return self.account_active
 
 class Category(db.Model):
+    
+    __tablename__ = 'categories'
+    
+    __tablename__ = 'categories'
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(50), unique=True, nullable=False)
     name_ar = db.Column(db.String(50))  # Arabic name
@@ -55,6 +63,10 @@ class Category(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 class Manga(db.Model):
+    
+    __tablename__ = 'manga'
+    
+    __tablename__ = 'manga'
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(200), nullable=False)
     title_ar = db.Column(db.String(200))  # Arabic title
@@ -72,7 +84,7 @@ class Manga(db.Model):
     is_featured = db.Column(db.Boolean, default=False)  # Featured manga
     is_published = db.Column(db.Boolean, default=True)  # Published status
     publication_schedule = db.Column(db.String(50))  # daily, weekly, monthly, irregular
-    publisher_id = db.Column(db.Integer, db.ForeignKey('user.id'))
+    publisher_id = db.Column(db.Integer, db.ForeignKey('users.id'))
     original_language = db.Column(db.String(10), default='en')
     tags = db.Column(db.JSON, default=list)  # Array of tags
     age_rating = db.Column(db.String(10), default='T')  # G, PG, T, M, A
@@ -177,10 +189,14 @@ class Manga(db.Model):
 # Association table for manga-category many-to-many relationship
 manga_category = db.Table('manga_category',
     db.Column('manga_id', db.Integer, db.ForeignKey('manga.id'), primary_key=True),
-    db.Column('category_id', db.Integer, db.ForeignKey('category.id'), primary_key=True)
+    db.Column('category_id', db.Integer, db.ForeignKey('categories.id'), primary_key=True)
 )
 
 class Chapter(db.Model):
+    
+    __tablename__ = 'chapters'
+    
+    __tablename__ = 'chapters'
     id = db.Column(db.Integer, primary_key=True)
     manga_id = db.Column(db.Integer, db.ForeignKey('manga.id'), nullable=False)
     chapter_number = db.Column(db.Float, nullable=False)
@@ -190,7 +206,7 @@ class Chapter(db.Model):
     pages = db.Column(db.Integer, default=0)
     status = db.Column(db.String(20), default='published')  # published, draft, scheduled
     is_premium = db.Column(db.Boolean, default=False)  # Premium chapter
-    publisher_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)  # Who published this chapter
+    publisher_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)  # Who published this chapter
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     # Scheduling fields
     release_date = db.Column(db.DateTime, nullable=True)  # Scheduled release date
@@ -200,10 +216,10 @@ class Chapter(db.Model):
     # Review fields
     is_approved = db.Column(db.Boolean, default=False)  # Chapter approval status
     approved_at = db.Column(db.DateTime)  # When chapter was approved
-    approved_by = db.Column(db.Integer, db.ForeignKey('user.id'))  # Admin who approved
+    approved_by = db.Column(db.Integer, db.ForeignKey('users.id'))  # Admin who approved
     rejection_reason = db.Column(db.Text)  # Reason for rejection if any
     reviewed_at = db.Column(db.DateTime)  # When chapter was reviewed
-    reviewed_by = db.Column(db.Integer, db.ForeignKey('user.id'))  # Admin who reviewed
+    reviewed_by = db.Column(db.Integer, db.ForeignKey('users.id'))  # Admin who reviewed
     
     # Relationships
     page_images = db.relationship('PageImage', backref='chapter', lazy='dynamic', cascade='all, delete-orphan', order_by='PageImage.page_number.asc()')
@@ -304,8 +320,12 @@ def chapter_before_update(mapper, connection, target):
         target.slug = target.generate_slug()
 
 class PageImage(db.Model):
+    
+    __tablename__ = 'page_images'
+    
+    __tablename__ = 'page_images'
     id = db.Column(db.Integer, primary_key=True)
-    chapter_id = db.Column(db.Integer, db.ForeignKey('chapter.id'), nullable=False)
+    chapter_id = db.Column(db.Integer, db.ForeignKey('chapters.id'), nullable=False)
     page_number = db.Column(db.Integer, nullable=False)
     image_path = db.Column(db.String(300), nullable=True)  # Made nullable for Cloudinary-only images
     image_width = db.Column(db.Integer)
@@ -317,18 +337,26 @@ class PageImage(db.Model):
     is_cloudinary = db.Column(db.Boolean, default=False)  # Whether image is stored in Cloudinary
 
 class Bookmark(db.Model):
+    
+    __tablename__ = 'bookmarks'
+    
+    __tablename__ = 'bookmarks'
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     manga_id = db.Column(db.Integer, db.ForeignKey('manga.id'), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
     __table_args__ = (db.UniqueConstraint('user_id', 'manga_id'),)
 
 class ReadingProgress(db.Model):
+    
+    __tablename__ = 'reading_progress'
+    
+    __tablename__ = 'reading_progress'
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     manga_id = db.Column(db.Integer, db.ForeignKey('manga.id'), nullable=False)
-    chapter_id = db.Column(db.Integer, db.ForeignKey('chapter.id'), nullable=False)
+    chapter_id = db.Column(db.Integer, db.ForeignKey('chapters.id'), nullable=False)
     page_number = db.Column(db.Integer, default=1)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
@@ -338,16 +366,20 @@ class ReadingProgress(db.Model):
     __table_args__ = (db.UniqueConstraint('user_id', 'manga_id'),)
 
 class Comment(db.Model):
+    
+    __tablename__ = 'comments'
+    
+    __tablename__ = 'comments'
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
-    chapter_id = db.Column(db.Integer, db.ForeignKey('chapter.id'), nullable=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    chapter_id = db.Column(db.Integer, db.ForeignKey('chapters.id'), nullable=True)
     manga_id = db.Column(db.Integer, db.ForeignKey('manga.id'), nullable=True)
     content = db.Column(db.Text, nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     is_approved = db.Column(db.Boolean, default=True)
     is_edited = db.Column(db.Boolean, default=False)
-    parent_id = db.Column(db.Integer, db.ForeignKey('comment.id'), nullable=True)
+    parent_id = db.Column(db.Integer, db.ForeignKey('comments.id'), nullable=True)
     
     # Relationships
     reactions = db.relationship('CommentReaction', backref='comment', lazy='dynamic', cascade='all, delete-orphan')
@@ -419,9 +451,13 @@ class Comment(db.Model):
             return 'approved'
 
 class CommentReaction(db.Model):
+    
+    __tablename__ = 'comment_reactions'
+    
+    __tablename__ = 'comment_reactions'
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
-    comment_id = db.Column(db.Integer, db.ForeignKey('comment.id'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    comment_id = db.Column(db.Integer, db.ForeignKey('comments.id'), nullable=False)
     reaction_type = db.Column(db.String(20), nullable=False)  # surprised, angry, shocked, love, laugh, thumbs_up
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
@@ -432,8 +468,12 @@ class CommentReaction(db.Model):
     __table_args__ = (db.UniqueConstraint('user_id', 'comment_id', name='unique_user_comment_reaction'),)
 
 class MangaReaction(db.Model):
+    
+    __tablename__ = 'manga_reactions'
+    
+    __tablename__ = 'manga_reactions'
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     manga_id = db.Column(db.Integer, db.ForeignKey('manga.id'), nullable=False)
     reaction_type = db.Column(db.String(20), nullable=False)  # surprised, angry, shocked, love, laugh, thumbs_up
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
@@ -446,8 +486,12 @@ class MangaReaction(db.Model):
     __table_args__ = (db.UniqueConstraint('user_id', 'manga_id', name='unique_user_manga_reaction'),)
 
 class Rating(db.Model):
+    
+    __tablename__ = 'ratings'
+    
+    __tablename__ = 'ratings'
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     manga_id = db.Column(db.Integer, db.ForeignKey('manga.id'), nullable=False)
     rating = db.Column(db.Integer, nullable=False)  # 1-5 stars
     review = db.Column(db.Text)  # Optional detailed review
@@ -458,9 +502,11 @@ class Rating(db.Model):
 
 # New models for enhanced functionality
 class PublisherRequest(db.Model):
+    __tablename__ = 'publisher_requests'
     """Requests to become a publisher"""
+    __tablename__ = 'publisher_requests'
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     portfolio_url = db.Column(db.String(500))
     description = db.Column(db.Text, nullable=False)
     sample_work = db.Column(db.String(500))  # Path to uploaded sample
@@ -472,13 +518,15 @@ class PublisherRequest(db.Model):
     user = db.relationship('User', backref='publisher_requests')
 
 class TranslationRequest(db.Model):
+    __tablename__ = 'translation_requests'
     """Translation requests and assignments"""
+    __tablename__ = 'translation_requests'
     id = db.Column(db.Integer, primary_key=True)
     manga_id = db.Column(db.Integer, db.ForeignKey('manga.id'), nullable=False)
-    chapter_id = db.Column(db.Integer, db.ForeignKey('chapter.id'))
+    chapter_id = db.Column(db.Integer, db.ForeignKey('chapters.id'))
     from_language = db.Column(db.String(10), nullable=False)
     to_language = db.Column(db.String(10), nullable=False)
-    translator_id = db.Column(db.Integer, db.ForeignKey('user.id'))
+    translator_id = db.Column(db.Integer, db.ForeignKey('users.id'))
     status = db.Column(db.String(20), default='open')  # open, assigned, in_progress, completed, published
     priority = db.Column(db.String(10), default='normal')  # low, normal, high, urgent
     deadline = db.Column(db.DateTime)
@@ -489,9 +537,11 @@ class TranslationRequest(db.Model):
     chapter = db.relationship('Chapter', backref='translation_requests')
 
 class Notification(db.Model):
+    __tablename__ = 'notifications'
     """User notifications system"""
+    __tablename__ = 'notifications'
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     type = db.Column(db.String(50), nullable=False)  # new_chapter, comment, rating, translation_request, etc.
     title = db.Column(db.String(200), nullable=False)
     message = db.Column(db.Text)
@@ -500,7 +550,9 @@ class Notification(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 class Announcement(db.Model):
+    __tablename__ = 'announcements'
     """Site-wide announcements system"""
+    __tablename__ = 'announcements'
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(200), nullable=False)
     title_ar = db.Column(db.String(200))  # Arabic title
@@ -511,14 +563,16 @@ class Announcement(db.Model):
     is_featured = db.Column(db.Boolean, default=False)  # Show prominently
     target_audience = db.Column(db.String(50), default='all')  # all, premium, publishers, translators
     display_until = db.Column(db.DateTime)  # Auto-hide after this date
-    created_by = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    created_by = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
     creator = db.relationship('User', backref='announcements')
 
 class Advertisement(db.Model):
+    __tablename__ = 'advertisements'
     """Advertisement system for free users in manga reader"""
+    __tablename__ = 'advertisements'
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(200), nullable=False)
     description = db.Column(db.Text)
@@ -534,7 +588,7 @@ class Advertisement(db.Model):
     clicks = db.Column(db.Integer, default=0)  # Total clicks
     start_date = db.Column(db.DateTime)
     end_date = db.Column(db.DateTime)
-    created_by = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    created_by = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
@@ -563,9 +617,11 @@ class Advertisement(db.Model):
         return True
     
 class Subscription(db.Model):
+    __tablename__ = 'subscriptions'
     """User subscriptions to manga for notifications"""
+    __tablename__ = 'subscriptions'
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     manga_id = db.Column(db.Integer, db.ForeignKey('manga.id'), nullable=False)
     notify_new_chapters = db.Column(db.Boolean, default=True)
     notify_comments = db.Column(db.Boolean, default=False)
@@ -575,7 +631,9 @@ class Subscription(db.Model):
     __table_args__ = (db.UniqueConstraint('user_id', 'manga_id'),)
 
 class MangaAnalytics(db.Model):
+    __tablename__ = 'manga_analytics'
     """Analytics data for manga"""
+    __tablename__ = 'manga_analytics'
     id = db.Column(db.Integer, primary_key=True)
     manga_id = db.Column(db.Integer, db.ForeignKey('manga.id'), nullable=False)
     date = db.Column(db.Date, nullable=False, default=datetime.utcnow)
@@ -589,6 +647,9 @@ class MangaAnalytics(db.Model):
     __table_args__ = (db.UniqueConstraint('manga_id', 'date'),)
 
 class Translation(db.Model):
+    
+    __tablename__ = 'translations'
+    
     """Store translations for text content"""
     id = db.Column(db.Integer, primary_key=True)
     content_type = db.Column(db.String(50), nullable=False)  # manga_title, manga_description, chapter_title, etc.
@@ -596,7 +657,7 @@ class Translation(db.Model):
     language = db.Column(db.String(10), nullable=False)
     original_text = db.Column(db.Text)
     translated_text = db.Column(db.Text, nullable=False)
-    translator_id = db.Column(db.Integer, db.ForeignKey('user.id'))
+    translator_id = db.Column(db.Integer, db.ForeignKey('users.id'))
     status = db.Column(db.String(20), default='draft')  # draft, published, needs_review
     quality_score = db.Column(db.Float, default=0.0)  # Community rating of translation quality
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
@@ -606,9 +667,12 @@ class Translation(db.Model):
     __table_args__ = (db.UniqueConstraint('content_type', 'content_id', 'language'),)
 
 class Report(db.Model):
+    
+    __tablename__ = 'reports'
+    
     """Content reporting system"""
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     content_type = db.Column(db.String(50), nullable=False)  # manga, chapter, comment
     content_id = db.Column(db.Integer, nullable=False)
     reason = db.Column(db.String(100), nullable=False)  # inappropriate, copyright, spam, etc.
@@ -621,6 +685,9 @@ class Report(db.Model):
     reporter = db.relationship('User', backref='reports')
 
 class PaymentPlan(db.Model):
+    
+    __tablename__ = 'payment_plans'
+    
     """Premium subscription plans"""
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)
@@ -632,6 +699,9 @@ class PaymentPlan(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 class PaymentGateway(db.Model):
+    
+    __tablename__ = 'payment_gateways'
+    
     """Payment gateway configurations"""
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)  # PayPal, Stripe, PayTabs, etc.
@@ -666,11 +736,14 @@ class PaymentGateway(db.Model):
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
 class Payment(db.Model):
+    
+    __tablename__ = 'payments'
+    
     """Payment records"""
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
-    plan_id = db.Column(db.Integer, db.ForeignKey('payment_plan.id'), nullable=False)
-    gateway_id = db.Column(db.Integer, db.ForeignKey('payment_gateway.id'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    plan_id = db.Column(db.Integer, db.ForeignKey('payment_plans.id'), nullable=False)
+    gateway_id = db.Column(db.Integer, db.ForeignKey('payment_gateways.id'), nullable=False)
     
     # Payment details
     amount = db.Column(db.Float, nullable=False)
@@ -697,6 +770,9 @@ class Payment(db.Model):
     gateway = db.relationship('PaymentGateway', backref='payments')
 
 class SiteSetting(db.Model):
+    
+    __tablename__ = 'site_settings'
+    
     """Site-wide settings and configurations"""
     id = db.Column(db.Integer, primary_key=True)
     key = db.Column(db.String(100), unique=True, nullable=False)
@@ -737,11 +813,14 @@ class SiteSetting(db.Model):
             return self.value
 
 class UserSubscription(db.Model):
+    
+    __tablename__ = 'user_subscriptions'
+    
     """User subscription records"""
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
-    plan_id = db.Column(db.Integer, db.ForeignKey('payment_plan.id'), nullable=False)
-    payment_id = db.Column(db.Integer, db.ForeignKey('payment.id'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    plan_id = db.Column(db.Integer, db.ForeignKey('payment_plans.id'), nullable=False)
+    payment_id = db.Column(db.Integer, db.ForeignKey('payments.id'), nullable=False)
     
     # Subscription details
     status = db.Column(db.String(20), default='active')  # active, expired, cancelled, suspended
@@ -759,6 +838,9 @@ class UserSubscription(db.Model):
 
 # Auto-scraping models
 class AutoScrapingSource(db.Model):
+    
+    __tablename__ = 'auto_scraping_sources'
+    
     """Sources for automatic chapter scraping"""
     id = db.Column(db.Integer, primary_key=True)
     manga_id = db.Column(db.Integer, db.ForeignKey('manga.id'), nullable=False)
@@ -779,9 +861,12 @@ class AutoScrapingSource(db.Model):
     manga = db.relationship('Manga', backref='scraping_sources')
 
 class ScrapingLog(db.Model):
+    
+    __tablename__ = 'scraping_logs'
+    
     """Log of scraping activities"""
     id = db.Column(db.Integer, primary_key=True)
-    source_id = db.Column(db.Integer, db.ForeignKey('auto_scraping_source.id'), nullable=False)
+    source_id = db.Column(db.Integer, db.ForeignKey('auto_scraping_sources.id'), nullable=False)
     check_time = db.Column(db.DateTime, default=datetime.utcnow)
     status = db.Column(db.String(20), nullable=False)  # success, failed, no_new_chapters
     chapters_found = db.Column(db.Integer, default=0)
@@ -792,9 +877,12 @@ class ScrapingLog(db.Model):
     source = db.relationship('AutoScrapingSource', backref='scraping_logs')
 
 class ScrapingQueue(db.Model):
+    
+    __tablename__ = 'scraping_queue'
+    
     """Queue for chapters to be scraped"""
     id = db.Column(db.Integer, primary_key=True)
-    source_id = db.Column(db.Integer, db.ForeignKey('auto_scraping_source.id'), nullable=False)
+    source_id = db.Column(db.Integer, db.ForeignKey('auto_scraping_sources.id'), nullable=False)
     chapter_number = db.Column(db.Float, nullable=False)
     chapter_url = db.Column(db.String(500), nullable=False)
     chapter_title = db.Column(db.String(200))
@@ -809,6 +897,9 @@ class ScrapingQueue(db.Model):
     source = db.relationship('AutoScrapingSource', backref='scraping_queue')
 
 class ScrapingSettings(db.Model):
+    
+    __tablename__ = 'scraping_settings'
+    
     """Global scraping settings"""
     id = db.Column(db.Integer, primary_key=True)
     key = db.Column(db.String(100), unique=True, nullable=False)
@@ -818,6 +909,9 @@ class ScrapingSettings(db.Model):
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
 class StaticPage(db.Model):
+    
+    __tablename__ = 'static_pages'
+    
     """Static pages for the website"""
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(200), nullable=False)
@@ -832,7 +926,7 @@ class StaticPage(db.Model):
     show_in_menu = db.Column(db.Boolean, default=False)  # Show in navigation menu
     menu_order = db.Column(db.Integer, default=0)  # Menu display order
     template_name = db.Column(db.String(100), default='static_page.html')  # Template to use
-    created_by_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    created_by_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
@@ -840,6 +934,9 @@ class StaticPage(db.Model):
     created_by = db.relationship('User', backref='created_pages')
 
 class BlogPost(db.Model):
+    
+    __tablename__ = 'blog_posts'
+    
     """Blog posts for the website"""
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(200), nullable=False)
@@ -861,7 +958,7 @@ class BlogPost(db.Model):
     reading_time = db.Column(db.Integer, default=0)  # Estimated reading time in minutes
     category = db.Column(db.String(50))  # Blog category
     category_ar = db.Column(db.String(50))  # Arabic category
-    author_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    author_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     published_at = db.Column(db.DateTime)  # When the post was published
