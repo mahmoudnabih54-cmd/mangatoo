@@ -6,6 +6,7 @@ Support for multiple Cloudinary accounts with automatic switching
 from app import db
 from datetime import datetime, timedelta
 import logging
+from sqlalchemy import desc
 
 
 class CloudinaryAccount(db.Model):
@@ -161,8 +162,8 @@ class CloudinaryUsageLog(db.Model):
     
     # Context information
     manga_id = db.Column(db.Integer, db.ForeignKey('manga.id'))
-    chapter_id = db.Column(db.Integer, db.ForeignKey('chapter.id'))
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'))
+    chapter_id = db.Column(db.Integer, db.ForeignKey('chapters.id'))
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'))
     
     # Metadata
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
@@ -261,7 +262,7 @@ class CloudinaryAccountManager:
         """Get the current active account (last used)"""
         return CloudinaryAccount.query.filter_by(
             is_active=True
-        ).order_by(CloudinaryAccount.last_used_at.desc()).first()
+        ).order_by(desc(CloudinaryAccount.last_used_at)).first()
     
     @staticmethod
     def get_account_statistics():
@@ -382,7 +383,7 @@ class CloudinaryAccountManager:
         
         inactive_accounts = CloudinaryAccount.query.filter(
             CloudinaryAccount.last_used_at < cutoff_date,
-            CloudinaryAccount.is_active.is_(True)
+            CloudinaryAccount.is_active == True
         ).all()
         
         for account in inactive_accounts:
